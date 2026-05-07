@@ -727,6 +727,16 @@ export default function AfroeAlternativeLanding(): JSX.Element {
     return "+32" + phoneLocal.trim();
   }
 
+  // Accepts any Belgian format: "0488886947", "0488 88 69 47", "+32488886947", "32488886947", "488886947"
+  // Always returns exactly 9 local digits (no leading 0, no country code)
+  function normalizePhoneInput(raw: string): string {
+    let digits = raw.replace(/\D/g, "");
+    if (digits.startsWith("0032")) digits = digits.slice(4);
+    else if (digits.startsWith("32") && digits.length >= 11) digits = digits.slice(2);
+    else if (digits.startsWith("0") && digits.length >= 2) digits = digits.slice(1);
+    return digits.slice(0, 9);
+  }
+
   async function verifyPhoneAndSendCode(): Promise<void> {
     if (!phoneLocal || resendCooldown > 0) return;
 
@@ -734,7 +744,7 @@ export default function AfroeAlternativeLanding(): JSX.Element {
     const normalizedLocal = phoneLocal.trim();
 
     if (!belgianLocalRegex.test(normalizedLocal)) {
-      setPhoneError("Numéro belge invalide. Tape 9 chiffres après +32, sans le 0.");
+      setPhoneError("Numéro belge invalide. Ex: 0488 886 947 ou +32488886947");
       return;
     }
 
@@ -763,7 +773,7 @@ export default function AfroeAlternativeLanding(): JSX.Element {
           setSmsState("idle");
           return;
         } else if (body.reason === "invalid") {
-          setPhoneError("Numéro belge invalide. Format attendu : +32 suivi de 9 chiffres.");
+          setPhoneError("Numéro belge invalide. Ex: 0488 886 947");
           setGlobalError("❌ Numéro belge invalide.");
           setSmsState("idle");
           return;
@@ -977,9 +987,9 @@ export default function AfroeAlternativeLanding(): JSX.Element {
                           value={verificationPhone}
                           onChange={(e) => {
                             const val = e.target.value.replace(/\D/g, "");
-                            if (val.length <= 9) setVerificationPhone(val);
+                            setVerificationPhone(normalizePhoneInput(e.target.value));
                           }}
-                          placeholder="9 chiffres (sans le 0)"
+                          placeholder="Ex: 0488 886 947"
                           className="flex-1 bg-slate-900/60 border border-white/10 rounded-r-xl px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-amber-400"
                         />
                       </div>
@@ -1175,7 +1185,7 @@ export default function AfroeAlternativeLanding(): JSX.Element {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div className="flex">
                     <div className="flex items-center bg-slate-800 border border-white/10 border-r-0 rounded-l-xl px-3 py-3 text-sm text-slate-300">+32</div>
-                    <input type="tel" inputMode="numeric" pattern="[0-9]*" required={consentSMS} value={phoneLocal} onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); if (val.length <= 9) { setPhoneLocal(val); setPhoneError(""); setGlobalError(""); } }} placeholder="9 chiffres (sans le 0)\" className={clsx("flex-1 rounded-r-xl px-3 py-3 text-sm outline-none focus:ring-1", phoneError ? "bg-slate-900/60 border-2 border-rose-500 focus:ring-rose-400" : "bg-slate-900/60 border border-white/10 focus:ring-fuchsia-400")} disabled={phoneVerified} />
+                    <input type="tel" inputMode="numeric" pattern="[0-9]*" required={consentSMS} value={phoneLocal} onChange={(e) => { const val = normalizePhoneInput(e.target.value); setPhoneLocal(val); setPhoneError(""); setGlobalError(""); }} placeholder="Ex: 0488 886 947" className={clsx("flex-1 rounded-r-xl px-3 py-3 text-sm outline-none focus:ring-1", phoneError ? "bg-slate-900/60 border-2 border-rose-500 focus:ring-rose-400" : "bg-slate-900/60 border border-white/10 focus:ring-fuchsia-400")} disabled={phoneVerified} />
                   </div>
                   {!phoneVerified ? (
                     smsState === "idle" || smsState === "error" || smsState === "expired" || smsState === "checking" ? (
