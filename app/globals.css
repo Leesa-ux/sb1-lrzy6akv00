@@ -139,3 +139,27 @@
     box-shadow: 0 0 16px rgba(217, 70, 239, 0.5), inset 0 0 0 1px rgba(217, 70, 239, 0.4) !important;
   }
 }
+
+/* ── Checkbox fix for older Android (Samsung A5, Android 7) ── */
+@media (max-width: 768px) {
+  input[type="checkbox"] {
+    /* Restore native checkbox — custom appearance breaks on old WebKit */
+    -webkit-appearance: checkbox !important;
+    appearance: checkbox !important;
+    width: 20px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    border-radius: 4px !important;
+    border: 2px solid rgba(217, 70, 239, 0.8) !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+    accent-color: #d946ef;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Ensure the label row aligns properly with the taller checkbox */
+  input[type="checkbox"] + label,
+  input[type="checkbox"] ~ label {
+    line-height: 1.4;
+  }
+}
