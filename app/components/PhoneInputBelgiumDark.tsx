@@ -9,6 +9,24 @@ interface PhoneInputBelgiumDarkProps {
   required?: boolean;
 }
 
+// Accepts any Belgian format and returns "+32 XXX XX XX XX"
+function normalizeToLocal(raw: string): string {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('0032')) digits = digits.slice(4);
+  else if (digits.startsWith('32') && digits.length >= 11) digits = digits.slice(2);
+  else if (digits.startsWith('0')) digits = digits.slice(1);
+  return digits.slice(0, 9);
+}
+
+function formatDisplay(local9: string): string {
+  if (!local9) return '';
+  const d = local9.slice(0, 9);
+  if (d.length <= 3) return `+32 ${d}`;
+  if (d.length <= 5) return `+32 ${d.slice(0, 3)} ${d.slice(3)}`;
+  if (d.length <= 7) return `+32 ${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5)}`;
+  return `+32 ${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7)}`;
+}
+
 export function PhoneInputBelgiumDark({
   value,
   onChange,
@@ -17,98 +35,19 @@ export function PhoneInputBelgiumDark({
 }: PhoneInputBelgiumDarkProps) {
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const formatPhoneNumber = (input: string): string => {
-    const digitsOnly = input.replace(/\D/g, '');
-
-    if (!digitsOnly) return '';
-
-    if (!digitsOnly.startsWith('32')) {
-      return input;
-    }
-
-    const withoutPrefix = digitsOnly.substring(2);
-
-    if (withoutPrefix.length === 0) return '+32';
-    if (withoutPrefix.length <= 3) return `+32 ${withoutPrefix}`;
-    if (withoutPrefix.length <= 5) return `+32 ${withoutPrefix.slice(0, 3)} ${withoutPrefix.slice(3)}`;
-    if (withoutPrefix.length <= 7) return `+32 ${withoutPrefix.slice(0, 3)} ${withoutPrefix.slice(3, 5)} ${withoutPrefix.slice(5)}`;
-
-    return `+32 ${withoutPrefix.slice(0, 3)} ${withoutPrefix.slice(3, 5)} ${withoutPrefix.slice(5, 7)} ${withoutPrefix.slice(7, 9)}`;
-  };
-
-  const validatePhone = (phoneValue: string): string | null => {
-    if (!phoneValue) return null;
-
-    const digitsOnly = phoneValue.replace(/\D/g, '');
-
-    if (!phoneValue.startsWith('+32')) {
-      return 'Numéro invalide. Exemple : +32 471 12 34 56';
-    }
-
-    if (!digitsOnly.startsWith('32')) {
-      return 'Numéro invalide. Exemple : +32 471 12 34 56';
-    }
-
-    const withoutPrefix = digitsOnly.substring(2);
-
-    if (!withoutPrefix.startsWith('4')) {
-      return 'Numéro invalide. Exemple : +32 471 12 34 56';
-    }
-
-    if (withoutPrefix.length !== 9) {
-      return 'Numéro invalide. Exemple : +32 471 12 34 56';
-    }
-
-    return null;
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value;
-
-    if (!inputValue) {
-      onChange('');
-      setValidationError(null);
-      return;
-    }
-
-    if (!inputValue.startsWith('+')) {
-      inputValue = '+' + inputValue.replace(/^\+*/, '');
-    }
-
-    const digitsOnly = inputValue.replace(/\D/g, '');
-
-    if (digitsOnly.length > 11) {
-      return;
-    }
-
-    const formatted = formatPhoneNumber(inputValue);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const local = normalizeToLocal(e.target.value);
+    const formatted = formatDisplay(local);
     onChange(formatted);
-
-    const error = validatePhone(formatted);
-    setValidationError(error);
+    setValidationError(local.length > 0 && local.length < 9 ? 'Numéro incomplet' : null);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    let pastedText = e.clipboardData.getData('text');
-
-    let digitsOnly = pastedText.replace(/\D/g, '');
-
-    if (digitsOnly.startsWith('0') && digitsOnly.length === 10) {
-      digitsOnly = '32' + digitsOnly.substring(1);
-    } else if (!digitsOnly.startsWith('32') && digitsOnly.length === 9) {
-      digitsOnly = '32' + digitsOnly;
-    }
-
-    if (digitsOnly.length > 11) {
-      digitsOnly = digitsOnly.substring(0, 11);
-    }
-
-    const formatted = formatPhoneNumber('+' + digitsOnly);
+    const local = normalizeToLocal(e.clipboardData.getData('text'));
+    const formatted = formatDisplay(local);
     onChange(formatted);
-
-    const error = validatePhone(formatted);
-    setValidationError(error);
+    setValidationError(local.length > 0 && local.length < 9 ? 'Numéro incomplet' : null);
   };
 
   return (
@@ -118,9 +57,9 @@ export function PhoneInputBelgiumDark({
         inputMode="tel"
         required={required}
         value={value}
-        onChange={handleInputChange}
+        onChange={handleChange}
         onPaste={handlePaste}
-        placeholder="+32 471 12 34 56"
+        placeholder="0488 886 947"
         disabled={disabled}
         className={`w-full bg-slate-900/60 border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 ${
           validationError
@@ -129,10 +68,6 @@ export function PhoneInputBelgiumDark({
         }`}
         autoComplete="tel"
       />
-
-      <p className="text-xs text-slate-400 px-1">
-        Format : +32 471 12 34 56
-      </p>
 
       {validationError && (
         <p className="text-xs text-rose-400 flex items-center gap-1 px-1">
