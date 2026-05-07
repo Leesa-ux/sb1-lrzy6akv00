@@ -5,10 +5,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { phone, email, role } = body;
     if (!phone) return NextResponse.json({ error: 'Phone required' }, { status: 400 });
-    const res = await fetch('https://yubmsrvzzcrubmshflpk.supabase.co/functions/v1/send-sms-code', {
+
+    const normalized = phone.replace(/\s/g, '');
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://yubmsrvzzcrubmshflpk.supabase.co';
+    const supabaseKey = process.env.SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+
+    const res = await fetch(`${supabaseUrl}/functions/v1/send-sms-code`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, email, role }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${supabaseKey}`,
+      },
+      body: JSON.stringify({ phone: normalized, email, role }),
     });
     const data = await res.json();
     return NextResponse.json(data, { status: res.status });
