@@ -9,10 +9,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { phone, email, role } = body;
     if (!phone) return NextResponse.json({ error: 'Phone required' }, { status: 400 });
-
-    const normalized = phone.replace(/\s/g, '');
-
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/send-sms-code`, {
+    const normalized = phone.replace(/\s/g, ''); ` {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
