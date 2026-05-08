@@ -13,8 +13,8 @@ interface PhoneInputBelgiumDarkProps {
 function normalizeToLocal(raw: string): string {
   let digits = raw.replace(/\D/g, '');
   if (digits.startsWith('0032')) digits = digits.slice(4);
-  else if (digits.startsWith('32') && digits.length >= 11) digits = digits.slice(2);
-  else if (digits.startsWith('0')) digits = digits.slice(1);
+  else if (digits.startsWith('32')) digits = digits.slice(2); // handles "+32 ..." prefix while typing
+  if (digits.startsWith('0') && digits.length > 1) digits = digits.slice(1);
   return digits.slice(0, 9);
 }
 

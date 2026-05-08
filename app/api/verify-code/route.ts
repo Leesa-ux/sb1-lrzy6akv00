@@ -15,7 +15,7 @@ export async function POST(request: Request) {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${supabaseKey}`,
       },
-      body: JSON.stringify({ phone, code }),
+      body: JSON.stringify({ phone: phone.replace(/\s/g, ''), code }),
     });
     const data = await res.json();
     return NextResponse.json(data, { status: res.status });

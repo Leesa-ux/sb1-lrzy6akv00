@@ -9,13 +9,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { phone, email, role } = body;
     if (!phone) return NextResponse.json({ error: 'Phone required' }, { status: 400 });
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/send-sms-code`, {
+    const normalized = phone.replace(/\s/g, ''); ` {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${SUPABASE_KEY}`,
       },
-      body: JSON.stringify({ phone, email, role }),
+      body: JSON.stringify({ phone: normalized, email, role }),
     });
     const data = await res.json();
     return NextResponse.json(data, { status: res.status });
