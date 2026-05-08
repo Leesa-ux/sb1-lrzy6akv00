@@ -3,8 +3,9 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-const SUPABASE_FUNCTION_URL =
-  "https://yubmsrvzzcrubmshflpk.supabase.co/functions/v1/verify-sms-code";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://yubmsrvzzcrubmshflpk.supabase.co";
+const SUPABASE_KEY = process.env.SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const SUPABASE_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/verify-sms-code`;
 
 export async function POST(request: Request) {
   console.log("[VERIFY-OTP] route hit");
@@ -27,7 +28,10 @@ export async function POST(request: Request) {
 
     const res = await fetch(SUPABASE_FUNCTION_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+      },
       body: JSON.stringify({ phone, code }),
     });
 
