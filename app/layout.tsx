@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title: "Afroé – L'app beauté Afro-européenne nouvelle génération",
     description:
       "Afroé relie les meilleurs pros beauté Afro aux clients modernes. Services premium, écologiques et à domicile.",
-    url: "https://afroe.com",
+    url: "https://afroe.studio",
     siteName: "Afroé",
     locale: "fr_FR",
     type: "website",
@@ -98,8 +98,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "Afroé",
-              url: "https://afroe.com",
-              logo: "https://afroe.com/images/afroe-logo.jpg",
+              url: "https://afroe.studio",
+              logo: "https://afroe.studio/images/afroe-logo.jpg",
               sameAs: [
                 "https://www.instagram.com/afroeofficial",
                 "https://www.linkedin.com/company/afroe",
@@ -128,7 +128,7 @@ export default function RootLayout({
                 "@type": "RegisterAction",
                 target: {
                   "@type": "EntryPoint",
-                  urlTemplate: "https://afroe.com/waitlist",
+                  urlTemplate: "https://afroe.studio/waitlist",
                 },
                 result: {
                   "@type": "Thing",
@@ -146,13 +146,13 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
-              "@id": "https://afroe.com/#localbusiness",
+              "@id": "https://afroe.studio/#localbusiness",
               name: "Afroé",
               description:
                 "Plateforme beauté-tech qui connecte les meilleurs professionnels de la beauté Afro avec des clients en Belgique et en Europe. Services à domicile : coiffure afro, maquillage, barbe, soins, ongles.",
-              url: "https://afroe.com",
-              logo: "https://afroe.com/images/afroe-logo.jpg",
-              image: "https://afroe.com/images/afroe-logo.jpg",
+              url: "https://afroe.studio",
+              logo: "https://afroe.studio/images/afroe-logo.jpg",
+              image: "https://afroe.studio/images/afroe-logo.jpg",
               priceRange: "€€",
               areaServed: [
                 {
@@ -285,7 +285,7 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Event",
-              "@id": "https://afroe.com/#launch-event",
+              "@id": "https://afroe.studio/#launch-event",
               name: "Lancement officiel d'Afroé - Plateforme beauté-tech afro-européenne",
               description:
                 "Rejoignez-nous pour le lancement de la première plateforme beauté-tech dédiée à la communauté afro-européenne. Découvrez nos services, rencontrez des professionnels de la beauté afro, et participez à des démonstrations exclusives.",
@@ -293,16 +293,16 @@ export default function RootLayout({
               eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
               location: {
                 "@type": "VirtualLocation",
-                url: "https://afroe.com",
+                url: "https://afroe.studio",
               },
               organizer: {
                 "@type": "Organization",
                 name: "Afroé",
-                url: "https://afroe.com",
+                url: "https://afroe.studio",
               },
               offers: {
                 "@type": "Offer",
-                url: "https://afroe.com/waitlist",
+                url: "https://afroe.studio/waitlist",
                 price: "0",
                 priceCurrency: "EUR",
                 availability: "https://schema.org/InStock",

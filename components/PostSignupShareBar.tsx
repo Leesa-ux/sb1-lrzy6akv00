@@ -46,14 +46,17 @@ export default function PostSignupShareBar({
   };
 
   const handleWhatsApp = () => {
-    const text = `Je viens de rejoindre Afroé ✨ Accès VIP + récompenses à gagner. 👉 ${referralLink}`;
+    const text = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé, la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés 🖤\nInscris-toi avant le lancement et tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${referralLink}\n\nInscription gratuite. Aucun achat requis.`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const handleLinkedIn = () => {
-    const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(referralLink)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+  const handleLinkedIn = async () => {
+    const text = `Je viens de rejoindre la Glow List Afroé 🙌\n\nAfroé, c'est la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés en Belgique — et elle arrive bientôt.\n\nAvant le lancement, tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro. Inscription gratuite.\n\n👇\n${referralLink}`;
+    await copyToClipboard(text, "Texte copié ✨ Colle-le dans ta publication LinkedIn");
+    setTimeout(() => {
+      window.open("https://www.linkedin.com/messaging/compose/", "_blank", "noopener,noreferrer");
+    }, 300);
   };
 
   const handleSnapchat = () => {
@@ -62,14 +65,16 @@ export default function PostSignupShareBar({
   };
 
   const handleInstagram = async () => {
-    await copyToClipboard(referralLink, "Lien copié ✨ Colle-le dans ta story");
+    const text = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé c'est LA plateforme beauté à la demande\npour les peaux Mélanine et les cheveux texturés 🖤\n\nInscris-toi gratuitement avant le lancement et tente de gagner 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${referralLink}\n\n#Afroé #BeautéAfro #GlowList #Belgique`;
+    await copyToClipboard(text, "Texte copié ✨ Colle-le dans ta story ou ton DM");
     setTimeout(() => {
       window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
     }, 300);
   };
 
   const handleTikTok = async () => {
-    await copyToClipboard(referralLink, "Lien copié ✨ Colle-le dans ta story");
+    const text = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé c'est LA plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés 🖤\n\nInscris-toi avant le lancement et tente de gagner 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${referralLink}\n\n#Afroé #BeautéAfro #GlowList #Belgique`;
+    await copyToClipboard(text, "Texte copié ✨ Colle-le dans ta bio ou description");
     setTimeout(() => {
       window.open("https://www.tiktok.com/upload", "_blank", "noopener,noreferrer");
     }, 300);

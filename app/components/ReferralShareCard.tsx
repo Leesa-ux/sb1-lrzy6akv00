@@ -16,25 +16,23 @@ export default function ReferralShareCard({ refCode, baseUrl }: Props) {
     return `${origin}/?ref=${refCode}`;
   }, [refCode, baseUrl]);
 
-  const shareMessage = useMemo(() => {
-    return `✨ Afroé – Glow List ✨
-
-Je te partage mon lien privé :
-${shareUrl}
-
-Rejoins le crew beauté Afro premium 🔥`;
-  }, [shareUrl]);
+  const whatsappMessage = useMemo(() => `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé, la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés 🖤\nInscris-toi avant le lancement et tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${shareUrl}\n\nInscription gratuite. Aucun achat requis.`, [shareUrl]);
+  const linkedinMessage = useMemo(() => `Je viens de rejoindre la Glow List Afroé 🙌\n\nAfroé, c'est la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés en Belgique — et elle arrive bientôt.\n\nAvant le lancement, tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro. Inscription gratuite.\n\n👇\n${shareUrl}`, [shareUrl]);
+  const instagramMessage = useMemo(() => `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé c'est LA plateforme beauté à la demande\npour les peaux Mélanine et les cheveux texturés 🖤\n\nInscris-toi gratuitement avant le lancement et tente de gagner 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${shareUrl}\n\n#Afroé #BeautéAfro #GlowList #Belgique`, [shareUrl]);
+  const smsMessage = useMemo(() => `✨ Afroé arrive en Belgique ! Beauté à la demande pour les peaux Mélanine et cheveux texturés. Rejoins la Glow List et tente de gagner 2 000€ + un iPhone 17 Pro — inscription gratuite 👉 ${shareUrl}`, [shareUrl]);
 
   async function copyAll() {
-    await navigator.clipboard.writeText(shareMessage);
+    await navigator.clipboard.writeText(whatsappMessage);
     setToast("Lien copié ✨ Colle-le dans l'app");
     setTimeout(() => setToast(null), 2000);
   }
 
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
 
   function openLinkedIn() {
-    copyAll();
+    navigator.clipboard.writeText(linkedinMessage);
+    setToast("Texte copié ✨ Colle-le dans ta publication LinkedIn");
+    setTimeout(() => setToast(null), 2500);
     window.open("https://www.linkedin.com/messaging/compose/", "_blank");
   }
 
@@ -42,15 +40,19 @@ Rejoins le crew beauté Afro premium 🔥`;
     shareUrl
   )}`;
 
-  const smsHref = `sms:?body=${encodeURIComponent(shareMessage)}`;
+  const smsHref = `sms:?body=${encodeURIComponent(smsMessage)}`;
 
   function openInstagram() {
-    copyAll();
+    navigator.clipboard.writeText(instagramMessage);
+    setToast("Texte copié ✨ Colle-le dans ta story ou ton DM");
+    setTimeout(() => setToast(null), 2500);
     window.open("https://www.instagram.com/direct/inbox/", "_blank");
   }
 
   function openTikTok() {
-    copyAll();
+    navigator.clipboard.writeText(instagramMessage);
+    setToast("Texte copié ✨ Colle-le dans ta bio ou description");
+    setTimeout(() => setToast(null), 2500);
     window.open("https://www.tiktok.com/upload", "_blank");
   }
 

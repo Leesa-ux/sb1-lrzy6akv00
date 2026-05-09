@@ -259,7 +259,7 @@ export default function AfroeUnifiedLanding(): JSX.Element {
   const smsMin = Math.floor(smsRemaining / 60000);
   const smsSec = Math.floor((smsRemaining % 60000) / 1000);
 
-  const refLink = me.refCode ? `https://afroe.com/waitlist?ref=${me.refCode}` : "";
+  const refLink = me.refCode ? `https://afroe.studio/waitlist?ref=${me.refCode}` : "";
   const nextGoal = computeNextGoal(typeof me.points === "number" ? me.points : 0);
 
   useEffect(() => {
@@ -411,7 +411,7 @@ export default function AfroeUnifiedLanding(): JSX.Element {
                 </div>
                 <div className="p-4 space-y-3">
                   <div className="text-xs text-slate-300">Ton lien</div>
-                  <div className="text-[11px] bg-slate-900/70 border border-white/10 rounded-lg px-2 py-2 break-all select-all">{refLink || "https://afroe.com/waitlist?ref=ton-code"}</div>
+                  <div className="text-[11px] bg-slate-900/70 border border-white/10 rounded-lg px-2 py-2 break-all select-all">{refLink || "https://afroe.studio/waitlist?ref=ton-code"}</div>
                   <div className="grid grid-cols-3 gap-2 text-[11px]"><button className="glassy rounded-lg py-2">WhatsApp</button><button className="glassy rounded-lg py-2">Email</button><button className="glassy rounded-lg py-2">Insta</button></div>
 
                   <div className="mt-2 text-xs text-slate-300">Classement</div>

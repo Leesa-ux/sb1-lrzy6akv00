@@ -6,7 +6,7 @@ type Role = "client" | "pro" | "influencer";
 
 export default function AfroeLandingNew() {
   const [role, setRole] = useState<Role>("client");
-  const [userLink] = useState("https://afroe.com/waitlist?ref=ton-code");
+  const [userLink] = useState("https://afroe.studio/waitlist?ref=ton-code");
 
   const leaders = [
     { name: "Aïcha", pts: 63 },
