@@ -15,7 +15,7 @@ const IS_POST_LAUNCH = Date.now() >= CAMPAIGN_CONFIG.launchDate.getTime();
 
 /** Magic link that takes the user directly back to their personal Glow success page */
 function buildMyGlowLink(user: { firstName: string | null; referralCode: string }): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://afroe.com";
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://afroe.studio";
   const shareUrl = `${base}/?ref=${user.referralCode}`;
   const params = new URLSearchParams({
     ref:       user.referralCode,
@@ -58,7 +58,7 @@ export async function syncUserToBrevo(userId: string, listIds?: number[]): Promi
     ...(listIds ? { listIds } : {}),
     attributes: {
       ROLE: mapRoleForBrevo(user.role),
-      REF_LINK: `${process.env.NEXT_PUBLIC_APP_URL || "https://afroe.com"}/waitlist?ref=${user.referralCode}`,
+      REF_LINK: `${process.env.NEXT_PUBLIC_APP_URL || "https://afroe.studio"}/waitlist?ref=${user.referralCode}`,
       MY_GLOW_LINK: buildMyGlowLink(user),
       RANK: user.rank,
       REFERRAL_POINTS: currentPoints,

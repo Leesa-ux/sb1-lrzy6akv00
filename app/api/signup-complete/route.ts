@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (existingUser) {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://afroe.com";
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://afroe.studio";
       const shareUrl = `${appUrl}/waitlist?ref=${existingUser.referralCode}`;
       return NextResponse.json(
         {
@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
     const listId = parseInt(process.env.BREVO_GLOW_LIST_ID || "5", 10);
     await syncUserToBrevo(user.id, [listId]);
 
-    const refLink = `${process.env.NEXT_PUBLIC_APP_URL || "https://afroe.com"}/waitlist?ref=${user.referralCode}`;
+    const refLink = `${process.env.NEXT_PUBLIC_APP_URL || "https://afroe.studio"}/waitlist?ref=${user.referralCode}`;
 
     console.log(`✅ New user signup: ${email} | Role: ${normalizedRole} | Early bird: ${isEarlyBird} | Points: ${provisionalPoints}`);
 

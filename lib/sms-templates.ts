@@ -67,9 +67,9 @@ export const SMS_TEMPLATES: Record<
   },
 
   welcome_beauty_pro: (vars: SMSVariables) =>
-    `Afroé ✨ Bienvenue Beauty Pro !\nRetrouve ta page Glow : ${vars.myGlowLink || vars.refLink}\nProchaine étape : envoie ton portfolio à pro@afroe.com`,
+    `Afroé ✨ Bienvenue Beauty Pro !\nRetrouve ta page Glow : ${vars.myGlowLink || vars.refLink}\nProchaine étape : envoie ton portfolio à pro@afroe.studio`,
 
-  activation_pro_irl: `Afroé 💼 Ton profil Beauty Pro est en revue !\nProchaine étape : test IRL (Bruxelles/Anvers/Paris).\nComplète ton portfolio → pro@afroe.com\n99€/mois · 0% commission 2 mois`,
+  activation_pro_irl: `Afroé 💼 Ton profil Beauty Pro est en revue !\nProchaine étape : test IRL (Bruxelles/Anvers/Paris).\nComplète ton portfolio → pro@afroe.studio\n99€/mois · 0% commission 2 mois`,
 };
 
 export function getSMSTemplate(

@@ -10,20 +10,21 @@ interface ShareButtonsProps {
 
 export default function ShareButtons({
   referralLink,
-  message = "Rejoins Afroé, la plateforme beauté afro qui change le game ! 🔥"
+  message = "✨ J'ai rejoint la Glow List Afroé — et toi ?"
 }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   const [linkedinCopied, setLinkedinCopied] = useState(false);
 
-  const encodedMessage = encodeURIComponent(message);
   const encodedLink = encodeURIComponent(referralLink);
-  const fullMessage = encodeURIComponent(`${message} ${referralLink}`);
+
+  const whatsappText = encodeURIComponent(`✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé, la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés 🖤\nInscris-toi avant le lancement et tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${referralLink}\n\nInscription gratuite. Aucun achat requis.`);
+  const smsText = encodeURIComponent(`✨ Afroé arrive en Belgique ! Beauté à la demande pour les peaux Mélanine et cheveux texturés. Rejoins la Glow List et tente de gagner 2 000€ + un iPhone 17 Pro — inscription gratuite 👉 ${referralLink}`);
 
   const shareLinks = {
-    whatsapp: `https://wa.me/?text=${fullMessage}`,
+    whatsapp: `https://wa.me/?text=${whatsappText}`,
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedLink}`,
-    twitter: `https://twitter.com/intent/tweet?text=${encodedMessage}&url=${encodedLink}`,
-    sms: `sms:?body=${fullMessage}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodedLink}`,
+    sms: `sms:?body=${smsText}`,
   };
 
   async function copyToClipboard() {
@@ -37,7 +38,7 @@ export default function ShareButtons({
   }
 
   async function shareToLinkedIn() {
-    const linkedinMessage = `${message}\n\n👉 ${referralLink}`;
+    const linkedinMessage = `Je viens de rejoindre la Glow List Afroé 🙌\n\nAfroé, c'est la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés en Belgique — et elle arrive bientôt.\n\nAvant le lancement, tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro. Inscription gratuite.\n\n👇\n${referralLink}`;
     try {
       await navigator.clipboard.writeText(linkedinMessage);
     } catch {
@@ -49,8 +50,8 @@ export default function ShareButtons({
   }
 
   async function shareToInstagram() {
-    const fullMsg = `${message}\n\n👉 ${referralLink}`;
-    try { await navigator.clipboard.writeText(fullMsg); } catch {}
+    const instagramMessage = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé c'est LA plateforme beauté à la demande\npour les peaux Mélanine et les cheveux texturés 🖤\n\nInscris-toi gratuitement avant le lancement et tente de gagner 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${referralLink}\n\n#Afroé #BeautéAfro #GlowList #Belgique`;
+    try { await navigator.clipboard.writeText(instagramMessage); } catch {}
     setLinkedinCopied(true);
     setTimeout(() => setLinkedinCopied(false), 4000);
     window.open("https://www.instagram.com/direct/inbox/", "_blank");

@@ -662,7 +662,7 @@ export default function AfroeAlternativeLanding(): JSX.Element {
   const smsMin = Math.floor(smsRemaining / 60000);
   const smsSec = Math.floor((smsRemaining % 60000) / 1000);
 
-  const refLink = me.refCode ? `https://afroe.com/waitlist?ref=${me.refCode}` : "";
+  const refLink = me.refCode ? `https://afroe.studio/waitlist?ref=${me.refCode}` : "";
   const nextGoal = computeNextGoal(typeof me.points === "number" ? me.points : 0);
 
   useEffect(() => {
@@ -697,30 +697,31 @@ export default function AfroeAlternativeLanding(): JSX.Element {
 
   const boardRows = useMemo(() => markYou(rows, Number.isFinite(me.rank) ? me.rank : undefined), [rows, me.rank]);
 
-  const shareMessage = "Rejoins Afroé, la plateforme beauté afro qui change le game ! 🔥";
   const shareLinks = useMemo(() => {
-    const msg = encodeURIComponent(shareMessage);
-    const link = encodeURIComponent(refLink || "https://afroe.com/waitlist");
-    const full = encodeURIComponent(`${shareMessage} ${refLink || "https://afroe.com/waitlist"}`);
+    const whatsappText = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé, la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés 🖤\nInscris-toi avant le lancement et tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${refLink || "https://afroe.studio/waitlist"}\n\nInscription gratuite. Aucun achat requis.`;
+    const linkedinText = `Je viens de rejoindre la Glow List Afroé 🙌\n\nAfroé, c'est la plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés en Belgique — et elle arrive bientôt.\n\nAvant le lancement, tente de gagner jusqu'à 2 000€ + un iPhone 17 Pro. Inscription gratuite.\n\n👇\n${refLink || "https://afroe.studio/waitlist"}`;
+    const link = encodeURIComponent(refLink || "https://afroe.studio/waitlist");
     return {
-      whatsapp: `https://wa.me/?text=${full}`,
-      email: `mailto:?subject=${encodeURIComponent("Rejoins Afroé")}&body=${full}`,
+      whatsapp: `https://wa.me/?text=${encodeURIComponent(whatsappText)}`,
+      email: `mailto:?subject=${encodeURIComponent("Rejoins la Glow List Afroé")}&body=${encodeURIComponent(linkedinText)}`,
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${link}`,
     };
   }, [refLink]);
 
   function shareToInstagram(): void {
-    alert("Instagram ne supporte pas le partage direct de liens. Copie ton lien et partage-le dans ta story ou bio !");
-    if (refLink && navigator.clipboard) {
-      navigator.clipboard.writeText(refLink).catch(() => {});
+    const text = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé c'est LA plateforme beauté à la demande\npour les peaux Mélanine et les cheveux texturés 🖤\n\nInscris-toi gratuitement avant le lancement et tente de gagner 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${refLink || "https://afroe.studio/waitlist"}\n\n#Afroé #BeautéAfro #GlowList #Belgique`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
     }
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
   }
 
   function shareToTikTok(): void {
-    alert("TikTok ne supporte pas le partage direct de liens. Copie ton lien et ajoute-le à ta bio ou vidéo !");
-    if (refLink && navigator.clipboard) {
-      navigator.clipboard.writeText(refLink).catch(() => {});
+    const text = `✨ J'ai rejoint la Glow List Afroé — et toi ?\n\nAfroé c'est LA plateforme beauté à la demande pour les peaux Mélanine et les cheveux texturés 🖤\n\nInscris-toi avant le lancement et tente de gagner 2 000€ + un iPhone 17 Pro 🏆\n\n👉 ${refLink || "https://afroe.studio/waitlist"}\n\n#Afroé #BeautéAfro #GlowList #Belgique`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
     }
+    window.open("https://www.tiktok.com/upload", "_blank", "noopener,noreferrer");
   }
 
   function getFullPhone(): string {
@@ -1265,7 +1266,7 @@ export default function AfroeAlternativeLanding(): JSX.Element {
                 {consentSMS && (
                   <div className="bg-slate-900/40 border border-white/10 rounded-lg p-2.5">
                     <p className="text-[10px] text-slate-400 leading-relaxed">
-                      🔒 <span className="font-medium text-slate-300">Confidentialité & RGPD</span> : Ton numéro est hashé et stocké de manière sécurisée. On l'utilise uniquement pour la vérification SMS et la prévention de fraude. Tu peux demander sa suppression à tout moment via <a href="mailto:privacy@afroe.com" className="text-fuchsia-400 hover:underline">privacy@afroe.com</a>. En validant, tu acceptes notre traitement de tes données conformément au RGPD.
+                      🔒 <span className="font-medium text-slate-300">Confidentialité & RGPD</span> : Ton numéro est hashé et stocké de manière sécurisée. On l'utilise uniquement pour la vérification SMS et la prévention de fraude. Tu peux demander sa suppression à tout moment via <a href="mailto:privacy@afroe.studio" className="text-fuchsia-400 hover:underline">privacy@afroe.studio</a>. En validant, tu acceptes notre traitement de tes données conformément au RGPD.
                     </p>
                   </div>
                 )}
@@ -1316,7 +1317,7 @@ export default function AfroeAlternativeLanding(): JSX.Element {
                 </div>
                 <div className="p-4 space-y-3">
                   <div className="text-xs text-slate-300">Ton lien</div>
-                  <div className="text-[11px] bg-slate-900/70 border border-white/10 rounded-lg px-2 py-2 break-all select-all">{refLink || "https://afroe.com/waitlist?ref=ton-code"}</div>
+                  <div className="text-[11px] bg-slate-900/70 border border-white/10 rounded-lg px-2 py-2 break-all select-all">{refLink || "https://afroe.studio/waitlist?ref=ton-code"}</div>
                   <div className="grid grid-cols-5 gap-2 text-[11px]">
                     <button onClick={() => window.open(shareLinks.whatsapp, "_blank")} className="glassy rounded-lg py-2 hover:bg-white/10 transition-colors">WhatsApp</button>
                     <button onClick={() => window.location.href = shareLinks.email} className="glassy rounded-lg py-2 hover:bg-white/10 transition-colors">Email</button>
