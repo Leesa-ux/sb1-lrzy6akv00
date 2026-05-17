@@ -9,7 +9,7 @@
  * BEFORE LAUNCH (Waitlist Phase):
  * - Client           → +5 pts  (inscription waitlist via referral)
  * - Influencer       → +15 pts (inscription waitlist, ≥ 2k followers)
- * - Beauty Pro       → +25 pts (inscription waitlist)
+ * - Beauty Pro       → +50 pts (inscription waitlist)
  *
  * AFTER LAUNCH (Validation Phase):
  * - Client           → +10 pts  (téléchargement app)
@@ -47,7 +47,7 @@ export interface UserPointsData {
  *   provisionalPoints =
  *     (waitlistClients * 5) +
  *     (waitlistInfluencers * 15) +
- *     (waitlistPros * 25) +
+ *     (waitlistPros * 50) +
  *     earlyBirdBonus
  *
  * @param user - User data with referral counters
@@ -56,7 +56,7 @@ export interface UserPointsData {
 export function calculateProvisionalPoints(user: UserPointsData): number {
   const clientPoints = user.waitlistClients * 5;
   const influencerPoints = user.waitlistInfluencers * 15;
-  const proPoints = user.waitlistPros * 25;
+  const proPoints = user.waitlistPros * 50;
   const bonus = user.earlyBirdBonus;
 
   return clientPoints + influencerPoints + proPoints + bonus;
@@ -180,7 +180,7 @@ export const POINTS_CONFIG = {
   WAITLIST: {
     CLIENT: 5,
     INFLUENCER: 15,
-    BEAUTY_PRO: 25,
+    BEAUTY_PRO: 50,
   },
   // Post-launch (validation) points
   LAUNCH: {

@@ -60,12 +60,20 @@ const HeroSectionV2: React.FC<HeroSectionProps> = ({
           </h1>
 
           <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 leading-snug">
-            Les meilleurs pros, près de chez toi.
+            Tu n'as plus à expliquer ta texture.{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-amber-300">
+              Les pros Afroé savent déjà.
+            </span>
           </p>
 
-          <p className="text-sm sm:text-base font-medium tracking-widest uppercase text-slate-400 mb-8">
-            Cheveux&nbsp;&nbsp;·&nbsp;&nbsp;Grooming&nbsp;&nbsp;·&nbsp;&nbsp;Makeup
+          <p className="text-sm sm:text-base font-medium tracking-widest uppercase text-slate-400 mb-4">
+            4C&nbsp;·&nbsp;Locs&nbsp;·&nbsp;Cornrows&nbsp;·&nbsp;Grooming&nbsp;·&nbsp;Makeup
           </p>
+
+          {/* Points double badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-6">
+            ⚡ Les points × 2 au lancement — rejoins maintenant
+          </div>
 
           {showCountdown && (
             <Countdown targetDate={LAUNCH_DATE} className="max-w-md mx-auto mb-6" />

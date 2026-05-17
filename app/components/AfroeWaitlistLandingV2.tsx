@@ -340,11 +340,14 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
           </h2>
           <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed mb-4">
             Afroé, c'est l'app qui connecte les pros et les passionné·es de la
-            beauté Afro. Coiffure, make-up, ongles, grooming… à domicile ou en
-            salon. Pro, stylé, sur-mesure.
+            beauté Afro. Coiffure 4C, 4B, locs, cornrows, tresses, silk press,
+            make-up, ongles, grooming… à domicile ou en salon. Pro, stylé, sur-mesure.
           </p>
-          <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed font-medium">
+          <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed font-medium mb-3">
             Parce que notre beauté mérite l'excellence, pas des compromis.
+          </p>
+          <p className="text-base sm:text-lg text-fuchsia-300/90 leading-relaxed font-semibold">
+            Tu n'as plus à expliquer ta texture. Les pros Afroé savent déjà.
           </p>
         </div>
       </section>
@@ -607,6 +610,14 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
                   ✔ Numéro vérifié
                 </p>
               )}
+
+              {smsState === "verified" && role && (
+                <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5 px-4 py-3 flex flex-col gap-1">
+                  <p className="text-xs text-fuchsia-300 font-semibold">🔗 Ton lien Glow est prêt à être activé</p>
+                  <p className="text-xs text-slate-300/70 font-mono tracking-wide">afroe.studio?ref=••••••••</p>
+                  <p className="text-xs text-slate-400">Complète ton inscription pour l'activer et commencer à partager maintenant.</p>
+                </div>
+              )}
             </div>
 
             <button
@@ -649,11 +660,20 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
         <h2 className="text-3xl sm:text-4xl font-bold mb-6 text-center">
           Système de points
         </h2>
-        <p className="text-base sm:text-lg text-slate-200/90 mb-10 text-center max-w-3xl mx-auto">
-          Gagne des points avant et après le lancement. Les points finaux sont
-          validés au lancement (téléchargements clients, inscriptions pros,
-          influenceur·euses éligibles).
+        <p className="text-base sm:text-lg text-slate-200/90 mb-6 text-center max-w-3xl mx-auto">
+          Les points sont attribués selon le profil de la personne que tu invites —
+          pas le tien. Tu connais une coiffeuse, un barbier, un(e) make-up artist ?{" "}
+          <span className="text-amber-300 font-semibold">Elle ou il te rapporte 50 pts.</span>
         </p>
+
+        {/* Points double callout */}
+        <div className="max-w-3xl mx-auto mb-10 px-6 py-4 rounded-2xl border border-amber-400/30 bg-amber-500/5 flex items-center gap-4">
+          <span className="text-2xl">⚡</span>
+          <p className="text-sm sm:text-base text-amber-200">
+            <span className="font-bold">Les points doublent au lancement.</span>{" "}
+            Recrute maintenant — chaque parrainage rapportera 2× plus dès le jour J.
+          </p>
+        </div>
 
         <div className="grid gap-8 md:grid-cols-2">
           <div className="glassy neon-blue rounded-2xl p-6">
@@ -664,22 +684,20 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
               <li className="flex items-start gap-3">
                 <Sparkle size={24} weight="thin" className="text-fuchsia-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Client.e</span> : +5 pts
-                  (inscription waitlist)
+                  <span className="font-semibold">Client.e référé·e</span> : +5 pts
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <Camera size={24} weight="thin" className="text-blue-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Influenceur·euse</span> (&gt;
+                  <span className="font-semibold">Influenceur·euse référé·e</span> (&gt;
                   2k followers) : +15 pts
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <HandHeart size={24} weight="thin" className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Beauty Pro</span> : +25 pts
-                  (inscription waitlist)
+                  <span className="font-semibold text-amber-300">Beauty Pro référé·e</span> : <span className="font-bold text-amber-300">+50 pts</span>
                 </div>
               </li>
             </ul>
@@ -687,7 +705,7 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
 
           <div className="glassy neon-fuchsia rounded-2xl p-6">
             <h3 className="text-xl font-bold mb-4 text-fuchsia-300">
-              APRÈS LE LANCEMENT (APP LIVE)
+              Après le lancement (app live) ×2
             </h3>
             <ul className="space-y-3 text-sm sm:text-base text-slate-200/90">
               <li className="flex items-start gap-3">
@@ -707,7 +725,7 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
               <li className="flex items-start gap-3">
                 <HandHeart size={24} weight="thin" className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Beauty Pro</span> : +50 pts
+                  <span className="font-semibold text-amber-300">Beauty Pro</span> : <span className="font-bold text-amber-300">+50 pts</span>
                   (inscription validée)
                 </div>
               </li>
@@ -814,17 +832,25 @@ export default function AfroeWaitlistLandingV2(): JSX.Element {
             <li className="flex items-start gap-3">
               <Trophy size={32} weight="thin" className="text-amber-400 flex-shrink-0 mt-1" />
               <div>
+                <span className="font-bold text-amber-300">iPhone 17 Pro</span>{" "}
+                — pour le <span className="font-semibold">rang #1</span> au
+                lancement
+              </div>
+            </li>
+            <li className="flex items-start gap-3">
+              <Trophy size={32} weight="thin" className="text-amber-400 flex-shrink-0 mt-1" />
+              <div>
                 <span className="font-bold text-amber-300">2 000 €</span> —
                 tirage au sort pour tout·e participant·e avec{" "}
                 <span className="font-semibold">100 pts ou plus</span>
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <Trophy size={32} weight="thin" className="text-amber-400 flex-shrink-0 mt-1" />
+              <Trophy size={32} weight="thin" className="text-fuchsia-400 flex-shrink-0 mt-1" />
               <div>
-                <span className="font-bold text-amber-300">iPhone 17 Pro</span>{" "}
-                — pour le <span className="font-semibold">rang #1</span> au
-                lancement
+                <span className="font-bold text-fuchsia-300">100 € de crédit Afroé</span>{" "}
+                — pour chacun·e du{" "}
+                <span className="font-semibold">Top 10 du classement</span> au lancement
               </div>
             </li>
           </ul>
