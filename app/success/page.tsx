@@ -12,6 +12,17 @@ function SuccessContent() {
   const firstName = params.get('firstName') || 'Toi';
   const shareUrl  = params.get('shareUrl')  || 'https://afroe.studio';
   const ref       = params.get('ref')       || '';
+  const role      = params.get('role')      || 'client';
+
+  const startingPts = role === 'beautypro' ? 50 : role === 'influencer' ? 15 : 5;
+  const ptsNeededForDraw = Math.max(0, 100 - startingPts);
+  const progressPct = Math.min(100, Math.round((startingPts / 100) * 100));
+  const nextMilestone = startingPts < 10 ? 10 : startingPts < 50 ? 50 : startingPts < 100 ? 100 : 200;
+  const referralsForDraw = role === 'beautypro'
+    ? Math.ceil(ptsNeededForDraw / 50)
+    : role === 'influencer'
+      ? Math.ceil(ptsNeededForDraw / 15)
+      : Math.ceil(ptsNeededForDraw / 5);
 
   // Persist params so the leaderboard can navigate back here
   if (typeof window !== 'undefined' && params.toString()) {
@@ -131,18 +142,31 @@ function SuccessContent() {
       <div className="w-full max-w-lg bg-white/5 border border-white/10 rounded-2xl p-6 flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Trophy weight="thin" size={24} className="text-amber-400" />
-          <span className="text-white/60 text-sm">Tes points</span>
+          <span className="text-white/60 text-sm">Tes points de départ</span>
         </div>
         <p className="text-5xl font-bold bg-gradient-to-r from-purple-400 to-amber-400 bg-clip-text text-transparent">
-          0 pts
+          {startingPts} pts
         </p>
         <p className="text-white/40 text-sm">
-          Chaque personne que tu invites = +5 à +25 pts
+          Chaque personne que tu invites = +5 à +50 pts selon son profil
         </p>
         <div className="w-full bg-white/10 rounded-full h-1.5 mt-1">
-          <div className="bg-gradient-to-r from-purple-500 to-amber-400 h-1.5 rounded-full" style={{ width: '2%' }} />
+          <div className="bg-gradient-to-r from-purple-500 to-amber-400 h-1.5 rounded-full" style={{ width: `${Math.max(progressPct, 2)}%` }} />
         </div>
-        <p className="text-white/30 text-xs">0 / 10 pts — Glow Starter</p>
+        <p className="text-white/30 text-xs">{startingPts} / {nextMilestone} pts</p>
+        {ptsNeededForDraw > 0 && (
+          <p className="text-amber-300/80 text-xs font-medium mt-1">
+            🏆 Plus que {referralsForDraw} parrainage{referralsForDraw > 1 ? 's' : ''} pour entrer dans le tirage 2 000 €
+          </p>
+        )}
+        {ptsNeededForDraw === 0 && (
+          <p className="text-emerald-400 text-xs font-medium mt-1">
+            ✓ Tu es déjà qualifié·e pour le tirage 2 000 € !
+          </p>
+        )}
+        <p className="text-white/20 text-xs border-t border-white/5 pt-2">
+          ⚡ Les points × 2 au lancement — partage maintenant pour maximiser ton score
+        </p>
       </div>
 
       {/* BOTTOM LINKS */}

@@ -45,7 +45,8 @@ export const REWARDS_CONFIG = {
   ],
   grandPrize: {
     iphone: 'iPhone 17 Pro pour le rang #1 au lancement',
-    cashDraw: { amount: 2000, condition: 'Tirage au sort parmi tous les participants avec 100 pts ou plus' }
+    cashDraw: { amount: 2000, condition: 'Tirage au sort parmi tous les participants avec 100 pts ou plus' },
+    top10Credit: { amount: 100, condition: 'Top 10 du classement reçoivent 100 € de crédit Afroé au lancement' },
   },
   rules: {
     influencerMinFollowers: 2000,

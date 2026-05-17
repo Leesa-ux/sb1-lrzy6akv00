@@ -89,3 +89,14 @@ export function getReferralLink(referralCode: string, baseUrl?: string): string 
   const url = baseUrl || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   return `${url}?ref=${referralCode}`;
 }
+
+// Pre-seeded codes for offline community distribution (church, mosque, association events).
+// Each code tracks activations independently via the existing ?ref= system.
+export const COMMUNITY_CODES: Record<string, string> = {
+  'EGLISE-BXL':    'Communauté église Bruxelles',
+  'MOSQUE-IXL':    'Communauté mosquée Ixelles',
+  'ASSO-FEMMES':   'Association femmes entrepreneures',
+  'GLOW-MOLEN':    'Communauté Molenbeek',
+  'GLOW-ANVERS':   'Communauté Anvers',
+  'GLOW-LIEGE':    'Communauté Liège',
+};
