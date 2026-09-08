@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { validateApplicationIdentity, validatePortfolio, isPortfolioUrlValid } from "@/lib/pro-application-validation";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,16 @@ export async function POST(req: Request) {
   try {
     const formData = await req.formData();
 
-    const first_name = formData.get("first_name") as string;
+    const identityErrors = validateApplicationIdentity({
+      first_name: formData.get("first_name"), last_name: formData.get("last_name"),
+      email: formData.get("email"), phone: formData.get("phone"),
+      postal_code: formData.get("postal_code"), city: formData.get("city"),
+    });
+    if (Object.keys(identityErrors).length) {
+      return NextResponse.json({ error: "Informations personnelles invalides", fields: identityErrors }, { status: 400 });
+    }
+
+    const first_name = (formData.get("first_name") as string).trim();
     const last_name = formData.get("last_name") as string;
     const email = formData.get("email") as string;
     const phone = formData.get("phone") as string;
@@ -44,10 +54,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const portfolioFiles = formData.getAll("portfolio") as File[];
-    if (portfolioFiles.length < 1 || portfolioFiles.length > 3) {
+    const entries = formData.getAll("portfolio");
+    if (entries.some(entry => typeof entry === "string")) {
+      return NextResponse.json({ error: "Fichiers de portfolio invalides" }, { status: 400 });
+    }
+    const portfolioFiles = entries as File[];
+    const portfolioError = validatePortfolio(portfolioFiles);
+    if (portfolioError || !isPortfolioUrlValid(portfolio_url || "")) {
       return NextResponse.json(
-        { error: "Téléchargez 1 à 3 photos de portfolio" },
+        { error: portfolioError || "Lien de portfolio invalide" },
         { status: 400 }
       );
     }

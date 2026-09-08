@@ -7,7 +7,7 @@
 // Requires: npm install @phosphor-icons/react
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Layout,
   Scales,
@@ -29,6 +29,8 @@ import {
   IdentificationCard,
 } from "@phosphor-icons/react";
 import Link from "next/link";
+import { BELGIAN_COMMUNES } from "@/lib/belgian-communes";
+import { validateApplicationIdentity, validatePortfolio, isPortfolioUrlValid, suggestedCity } from "@/lib/pro-application-validation";
 import { submitProApplication, ProApplicationPayload } from "@/lib/submitProApplication";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -95,56 +97,6 @@ const HEARD_OPTIONS = [
   "Autre",
 ];
 
-// ── Belgian postal code API helper ─────────────────────────────────────────
-async function getCommuneFromPostalCode(cp: string): Promise<string> {
-  if (cp.length !== 4) return "";
-  try {
-    const res = await fetch(
-      `https://api.basisregisters.vlaanderen.be/v2/postinfo/${cp}`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const name =
-        data?.postnamen?.[0]?.geografischeNaam?.spelling ||
-        data?.gemeente?.gemeentenaam?.geografischeNaam?.spelling;
-      if (name) return name;
-    }
-  } catch {}
-  // Fallback: common Belgian postal codes
-  const fallback: Record<string, string> = {
-    "1000": "Bruxelles",
-    "1020": "Laeken",
-    "1030": "Schaerbeek",
-    "1040": "Etterbeek",
-    "1050": "Ixelles",
-    "1060": "Saint-Gilles",
-    "1070": "Anderlecht",
-    "1080": "Molenbeek",
-    "1081": "Koekelberg",
-    "1082": "Berchem-Sainte-Agathe",
-    "1083": "Ganshoren",
-    "1090": "Jette",
-    "1140": "Evere",
-    "1150": "Woluwe-Saint-Pierre",
-    "1160": "Auderghem",
-    "1170": "Watermael-Boitsfort",
-    "1180": "Uccle",
-    "1190": "Forest",
-    "1200": "Woluwe-Saint-Lambert",
-    "1210": "Saint-Josse-ten-Noode",
-    "4000": "Liège",
-    "4020": "Liège",
-    "4030": "Liège",
-    "5000": "Namur",
-    "6000": "Charleroi",
-    "8000": "Bruges",
-    "9000": "Gand",
-    "2000": "Anvers",
-    "3000": "Louvain",
-  };
-  return fallback[cp] || "";
-}
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface FormState {
   // Step 1
@@ -206,7 +158,8 @@ export default function BeautyProApplyPage() {
   const [form, setForm] = useState<FormState>(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [cpLoading, setCpLoading] = useState(false);
+  const lastSuggestedCity = useRef("");
+  const submitInFlight = useRef(false);
   const [submitted, setSubmitted] = useState<{ id: string } | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const portfolioInputRef = useRef<HTMLInputElement>(null);
@@ -224,31 +177,34 @@ export default function BeautyProApplyPage() {
     });
   };
 
-  // Auto-fill commune from postal code
+  // Suggest locally so address entry does not depend on a regional API.
   useEffect(() => {
-    if (form.postal_code.length === 4) {
-      setCpLoading(true);
-      getCommuneFromPostalCode(form.postal_code).then((commune) => {
-        if (commune) set("commune", commune);
-        setCpLoading(false);
-      });
-    } else if (form.postal_code.length < 4) {
-      set("commune", "");
-    }
+    const nextSuggestion = BELGIAN_COMMUNES[form.postal_code.trim()] || "";
+    const previousSuggestion = lastSuggestedCity.current;
+    lastSuggestedCity.current = nextSuggestion;
+    setForm(f => ({ ...f, commune: suggestedCity(f.commune, previousSuggestion, nextSuggestion) }));
   }, [form.postal_code]);
 
   const validate = (s: number): boolean => {
     const e: Partial<Record<keyof FormState, string>> = {};
     if (s === 1) {
-      if (!form.first_name.trim()) e.first_name = "Prénom requis";
-      if (!form.last_name.trim()) e.last_name = "Nom requis";
-      if (!form.email.trim() || !form.email.includes("@")) e.email = "Email valide requis";
-      if (!form.phone.trim()) e.phone = "Téléphone requis";
-      if (!form.postal_code || form.postal_code.length !== 4) e.postal_code = "Code postal belge à 4 chiffres";
+      const { city, ...identityErrors } = validateApplicationIdentity({ ...form, city: form.commune });
+      Object.assign(e, identityErrors);
+      if (city) e.commune = city;
     }
     if (s === 2) {
       if (form.hair_tags.length === 0 && form.beauty_tags.length === 0)
         e.hair_tags = "Sélectionnez au moins une spécialité";
+    }
+    if (s === 3) {
+      const portfolioError = validatePortfolio(form.portfolio_files);
+      if (portfolioError) e.portfolio_files = portfolioError;
+      if (!isPortfolioUrlValid(form.portfolio_url)) e.portfolio_url = "Lien HTTP ou HTTPS valide requis";
+      const certificate = form.certification_file;
+      if (certificate && (certificate.size <= 0 || certificate.size > 5 * 1024 * 1024 ||
+          !["application/pdf", "image/jpeg", "image/png"].includes(certificate.type))) {
+        e.certification_file = "Diplôme PDF, JPG ou PNG de 5 Mo maximum";
+      }
     }
     if (s === 4) {
       if (!form.consent_missions) e.consent_missions = "Consentement obligatoire";
@@ -258,13 +214,14 @@ export default function BeautyProApplyPage() {
   };
 
   const next = () => {
-    if (!validate(step)) return;
-    setStep((s) => s + 1);
+    if (submitInFlight.current || !validate(step)) return;
+    setStep(Math.min(4, step + 1));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const back = () => {
-    setStep((s) => s - 1);
+    if (submitInFlight.current) return;
+    setStep((s) => Math.max(1, s - 1));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -280,7 +237,15 @@ export default function BeautyProApplyPage() {
   };
 
   const handleSubmit = async () => {
-    if (!validate(4)) return;
+    if (submitInFlight.current) return;
+    for (const candidateStep of [1, 2, 3, 4]) {
+      if (!validate(candidateStep)) {
+        setStep(candidateStep);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
+    submitInFlight.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -291,7 +256,7 @@ export default function BeautyProApplyPage() {
       last_name: form.last_name.trim(),
       email: form.email.trim(),
       phone: form.phone.trim(),
-      city: form.commune || form.postal_code,
+      city: form.commune.trim(),
       postal_code: form.postal_code,
       full_address: form.full_address || undefined,
       date_of_birth: form.date_of_birth || undefined,
@@ -309,13 +274,18 @@ export default function BeautyProApplyPage() {
       certifications: [],
     };
 
-    const result = await submitProApplication(payload);
-    setIsSubmitting(false);
-
-    if (result.success && result.applicationId) {
-      setSubmitted({ id: result.applicationId });
-    } else {
-      setSubmitError(result.message ?? "Une erreur est survenue. Veuillez réessayer.");
+    try {
+      const result = await submitProApplication(payload);
+      if (result.success && result.applicationId) {
+        setSubmitted({ id: result.applicationId });
+      } else {
+        setSubmitError(result.message ?? "Une erreur est survenue. Veuillez réessayer.");
+      }
+    } catch {
+      setSubmitError("Envoi impossible. Vérifiez votre connexion puis réessayez.");
+    } finally {
+      submitInFlight.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -521,15 +491,12 @@ export default function BeautyProApplyPage() {
               <Field label="Code postal *" error={errors.postal_code}>
                 <input style={inp(errors.postal_code)} value={form.postal_code}
                   onChange={(e) => set("postal_code", e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  placeholder="1000\" maxLength={4} />
+                  placeholder="1000" maxLength={4} />
               </Field>
-              <Field label="Commune">
-                <div style={{ position: "relative" }}>
-                  <input style={{ ...inp(), background: "#F9F9F9", color: form.commune ? "#1A1A1A" : "#9CA3AF" }}
-                    value={cpLoading ? "Recherche..." : form.commune || "Remplissage automatique"}
-                    readOnly />
-                  {cpLoading && <div style={S.cpSpinner} />}
-                </div>
+              <Field label="Commune *" error={errors.commune}>
+                <input style={inp(errors.commune)} value={form.commune}
+                  onChange={(e) => set("commune", e.target.value)}
+                  placeholder="Votre commune" />
               </Field>
             </Row>
 
@@ -582,7 +549,7 @@ export default function BeautyProApplyPage() {
         {currentStep === 3 && (
           <div>
             <SectionLabel icon={<UploadSimple size={15} weight="bold" />} label="Certification / Diplômes" />
-            <p style={S.uploadHint}>PDF ou JPG acceptés — 1 fichier maximum</p>
+            <p style={S.uploadHint}>PDF, JPG ou PNG — 1 fichier de 5 Mo maximum</p>
 
             <div style={S.uploadBox} onClick={() => certInputRef.current?.click()}>
               <UploadSimple size={32} weight="thin" color="#6D28D9" />
@@ -595,6 +562,7 @@ export default function BeautyProApplyPage() {
                 onChange={(e) => set("certification_file", e.target.files?.[0] ?? null)} />
             </div>
 
+            {errors.certification_file && <p style={S.errorMsg}>{errors.certification_file}</p>}
             {form.certification_file && (
               <div style={S.fileChip}>
                 <span>{form.certification_file.name}</span>
@@ -606,7 +574,7 @@ export default function BeautyProApplyPage() {
 
             <div style={{ ...S.divider, marginTop: 28 }} />
             <SectionLabel icon={<Images size={15} weight="bold" />} label="Réalisations (Portfolio)" />
-            <p style={S.uploadHint}>3 images maximum — aperçu miniature après sélection</p>
+            <p style={S.uploadHint}>1 à 3 photos JPG, PNG ou WebP — 5 Mo maximum par photo</p>
 
             <div style={S.portfolioGrid}>
               {form.portfolio_files.map((f, i) => (
@@ -622,7 +590,7 @@ export default function BeautyProApplyPage() {
                 <div style={S.portfolioAdd} onClick={() => portfolioInputRef.current?.click()}>
                   <Images size={24} weight="thin" color="#6D28D9" />
                   <span style={S.addLabel}>Ajouter</span>
-                  <input ref={portfolioInputRef} type="file" accept="image/*" multiple
+                  <input ref={portfolioInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple
                     style={{ display: "none" }}
                     onChange={(e) => handlePortfolioFiles(e.target.files)} />
                 </div>
@@ -631,8 +599,9 @@ export default function BeautyProApplyPage() {
 
             <div style={S.divider} />
 
-            <Field label="Lien Instagram / Portfolio (optionnel)">
-              <input style={inp()} value={form.portfolio_url}
+            {errors.portfolio_files && <p style={S.errorMsg}>{errors.portfolio_files}</p>}
+            <Field label="Lien Instagram / Portfolio (optionnel)" error={errors.portfolio_url}>
+              <input style={inp(errors.portfolio_url)} value={form.portfolio_url}
                 onChange={(e) => set("portfolio_url", e.target.value)}
                 placeholder="https://instagram.com/votre_compte" />
             </Field>
