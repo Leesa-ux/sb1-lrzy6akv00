@@ -10,7 +10,8 @@
     "postinstall": "prisma generate",
     "launch:sms": "tsx scripts/send-launch-sms.ts",
     "import:leaderboard": "tsx scripts/importLeaderboard.ts",
-    "test:db": "tsx scripts/test-db-connection.ts"
+    "test:db": "tsx scripts/test-db-connection.ts",
+    "test:provider": "node --import tsx --test lib/__tests__/pro-application.test.ts lib/__tests__/provider-form.test.tsx"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.15.9",
@@ -73,6 +74,7 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",
+    "jsdom": "26.1.0",
     "postcss": "^8.4.49",
     "prisma": "^5.22.0",
     "tailwindcss": "^3.4.17",

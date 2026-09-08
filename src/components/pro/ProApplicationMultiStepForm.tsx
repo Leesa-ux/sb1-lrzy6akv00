@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { BELGIAN_COMMUNES } from "@/lib/belgian-communes";
 import { ShieldCheck } from "phosphor-react";
 import { submitProApplication } from "@/lib/submitProApplication";
+import { validateApplicationIdentity, validatePortfolio, isPortfolioUrlValid, suggestedCity } from "@/lib/pro-application-validation";
 
 type FormValues = {
   first_name: string;
@@ -46,13 +47,15 @@ export function ProApplicationMultiStepForm() {
   const [step, setStep] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
   const [portfolioPreview, setPortfolioPreview] = React.useState<string[]>([]);
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const lastSuggestedCity = React.useRef("");
+  const submitInFlight = React.useRef(false);
 
   const {
     register,
     handleSubmit,
     setValue,
     watch,
-    trigger,
     reset,
     getValues,
     setFocus
@@ -66,20 +69,16 @@ export function ProApplicationMultiStepForm() {
   });
 
   const postalCode = watch("postal_code");
-  const city = watch("city");
 
-  /* Auto city fill */
-
+  /* Suggest a city without overwriting a manually entered locality. */
   React.useEffect(() => {
-
-    const code = (postalCode || "").trim();
-
-    if (/^\d{4}$/.test(code) && BELGIAN_COMMUNES[code] && !city) {
-      setValue("city", BELGIAN_COMMUNES[code]);
-    }
-
-  }, [postalCode, city, setValue]);
-
+    const nextSuggestion = BELGIAN_COMMUNES[(postalCode || "").trim()] || "";
+    const previousSuggestion = lastSuggestedCity.current;
+    lastSuggestedCity.current = nextSuggestion;
+    const currentCity = getValues("city") || "";
+    const nextCity = suggestedCity(currentCity, previousSuggestion, nextSuggestion);
+    if (nextCity !== currentCity) setValue("city", nextCity, { shouldDirty: true });
+  }, [postalCode, getValues, setValue]);
 
  /* Restore saved form */
 
@@ -90,8 +89,9 @@ React.useEffect(() => {
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      reset(parsed.values);
-      setStep(parsed.step || 1);
+      // Files cannot be restored from JSON; restart validation at identity.
+      reset({ ...parsed.values, portfolio: undefined });
+      setStep(1);
     } catch (err) {
       console.error("Restore failed", err);
     }
@@ -105,7 +105,7 @@ React.useEffect(() => {
 
   const interval = setInterval(() => {
 
-    const values = getValues();
+    const { portfolio, ...values } = getValues();
 
     localStorage.setItem(
       "afroe_pro_application",
@@ -165,26 +165,49 @@ React.useEffect(() => {
   };
 
 
-  const nextStep = async () => {
-
-    const valid = await trigger();
-
-    if (!valid) {
-      toast.error("Veuillez compléter les champs obligatoires.");
-      return;
+  const validateStep = (candidate: number) => {
+    const values = getValues();
+    let message: string | undefined;
+    if (candidate === 1) {
+      const identityErrors = validateApplicationIdentity(values);
+      const field = Object.keys(identityErrors)[0] as keyof typeof identityErrors | undefined;
+      if (field) {
+        message = identityErrors[field];
+        setFocus(field);
+      }
+    } else if (candidate === 2) {
+      if (!values.services_offered?.length) message = "Sélectionnez au moins une spécialité.";
+      else message = validatePortfolio(Array.from(values.portfolio || []));
+      if (!message && !isPortfolioUrlValid(values.portfolio_url || "")) message = "Lien HTTP ou HTTPS valide requis.";
+    } else if (candidate === 3 && !values.consent_missions) {
+      message = "Le consentement aux missions est requis.";
     }
-
-    setStep((s) => s + 1);
-
+    setFormError(message || null);
+    return !message;
   };
 
+  const nextStep = () => {
+    if (submitInFlight.current || !validateStep(step)) return;
+    setStep(Math.min(3, step + 1));
+  };
 
-  const prevStep = () => setStep((s) => s - 1);
+  const prevStep = () => {
+    if (submitInFlight.current) return;
+    setFormError(null);
+    setStep(s => Math.max(1, s - 1));
+  };
 
 
 const onSubmit = async (values: FormValues) => {
 
-  setLoading(true)
+  if (submitInFlight.current) return;
+  // Enter must follow the same validation gate as Continue.
+  if (step < 3) { nextStep(); return; }
+  for (const candidate of [1, 2, 3]) {
+    if (!validateStep(candidate)) { setStep(candidate); return; }
+  }
+  submitInFlight.current = true;
+  setLoading(true);
 
   try {
 
@@ -200,6 +223,9 @@ const onSubmit = async (values: FormValues) => {
       email: values.email,
       phone: values.phone,
       city: values.city,
+      postal_code: values.postal_code,
+      date_of_birth: values.date_of_birth || undefined,
+      portfolio_url: values.portfolio_url || undefined,
       services_offered: values.services_offered,
       certifications: certificationsArray,
       consent_missions: values.consent_missions,
@@ -219,9 +245,10 @@ const onSubmit = async (values: FormValues) => {
     console.error(err)
     toast.error("Erreur lors de l'envoi.")
 
+  } finally {
+    submitInFlight.current = false;
+    setLoading(false);
   }
-
-  setLoading(false)
 }
 
  return (
@@ -412,7 +439,11 @@ const onSubmit = async (values: FormValues) => {
                   <input
                     type="file"
                     multiple
-                    onChange={handlePortfolioChange}
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      setValue("portfolio", e.target.files as FileList);
+                      handlePortfolioChange(e);
+                    }}
                     className="w-full text-sm"
                   />
 
@@ -477,6 +508,7 @@ Plus qu’un clic et votre candidature est envoyée.
             </div>
 
 
+            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
             {/* Navigation */}
 
             <div className="flex flex-col gap-3 pt-6">
@@ -486,6 +518,7 @@ Plus qu’un clic et votre candidature est envoyée.
                 <button
                   type="button"
                   onClick={prevStep}
+                  disabled={loading}
                   className="w-full py-3 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-100"
                 >
                   Retour
@@ -498,6 +531,7 @@ Plus qu’un clic et votre candidature est envoyée.
                 <button
                   type="button"
                   onClick={nextStep}
+                  disabled={loading}
                   className="w-full py-4 rounded-xl bg-purple-700 text-white font-bold hover:bg-purple-800 transition"
                 >
                   Continuer →
